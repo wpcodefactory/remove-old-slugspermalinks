@@ -70,6 +70,23 @@ if ( ! function_exists( 'alg_slugs_manager' ) ) {
 	}
 }
 
+if ( 'remove-old-slugs-pro.php' === basename( __FILE__ ) ) {
+	if ( ! function_exists( 'alg_slugs_manager_pro_activated' ) ) {
+		/**
+		 * Remember that Pro was just activated, so the saved clean up schedule is started again on the next page load.
+		 *
+		 * `plugins_loaded` has already run when a plugin is being activated, so the plugin itself is not loaded here.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 */
+		function alg_slugs_manager_pro_activated() {
+			update_option( 'alg_slugs_manager_pro_activated', 'yes' );
+		}
+	}
+	register_activation_hook( __FILE__, 'alg_slugs_manager_pro_activated' );
+}
+
 /**
  * Initialize the plugin.
  */

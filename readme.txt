@@ -120,7 +120,7 @@ WPFactory has a diverse range of plugins tailored to enhance your experience:
 4. After the installation is complete, click “Activate”.
 
 **Post-Activation:**
-Once activated, access the plugin's settings by navigating to “WooCommerce > Settings” and look for the relevant tab.
+Once activated, access the plugin's settings by navigating to “WPFactory > Slugs Manager”.
 
 == Frequently Asked Questions ==
 

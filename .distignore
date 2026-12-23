@@ -6,6 +6,8 @@
 .distignore
 .eslintrc.js
 .gitignore
+.gitattributes
+composer.lock
 Makefile
 package.json
 package-lock.json

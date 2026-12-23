@@ -2,7 +2,7 @@
 /**
  * Slugs Manager - Settings Class
  *
- * @version 2.9.0
+ * @version 2.9.1
  * @since   2.4.0
  *
  * @author WPFactory
@@ -17,34 +17,60 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 	/**
 	 * Alg_Slugs_Manager_Settings class.
 	 *
-	 * @version 2.9.0
+	 * @version 2.9.1
 	 * @since   2.4.0
 	 */
 	class Alg_Slugs_Manager_Settings {
 
 		/**
+		 * Old slugs shown on one page of the table.
+		 *
+		 * More rows than this do not fit in the memory and form limits (`max_input_vars`) of many servers.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @var int
+		 */
+		const OLD_SLUGS_PER_PAGE = 500;
+
+		/**
+		 * Hook suffix of the plugin page.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @var string
+		 */
+		private $page_hook = '';
+
+		/**
 		 * Constructor.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   2.4.0
 		 *
 		 * @todo (dev) Code refactoring?
 		 */
 		public function __construct() {
 			add_action( 'admin_menu', array( $this, 'add_plugin_options_page' ), 11 );
-			add_action( 'admin_init', array( $this, 'save_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'add_select_all_script' ), PHP_INT_MAX );
 		}
 
 		/**
 		 * Add select all script.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   2.5.0
+		 *
+		 * @param string $hook_suffix Current admin page.
 		 *
 		 * @todo (dev) Make it better, like the standard WP checkbox.
 		 */
-		public function add_select_all_script() {
+		public function add_select_all_script( $hook_suffix = '' ) {
+			if ( '' === $this->page_hook || $this->page_hook !== $hook_suffix ) {
+				return;
+			}
 			$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 			wp_enqueue_script(
 				'alg-slugs-manager-admin',
@@ -56,88 +82,9 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		}
 
 		/**
-		 * Save settings.
-		 *
-		 * @version 2.9.0
-		 * @since   2.4.0
-		 *
-		 * @todo (fix) `alg_slugs_manager_save_settings_crons`: `cron_unschedule_the_event()`: When "current time" > "event time" the event is not unscheduled?
-		 */
-		public function save_settings() {
-			if (
-				isset( $_POST['alg_remove_old_slugs_on_save_post'] ) ||
-				isset( $_POST['alg_remove_old_slugs_crons'] )
-			) {
-				// Check user permissions.
-				if ( ! current_user_can( 'manage_options' ) ) {
-					add_action(
-						'admin_notices',
-						array( alg_slugs_manager()->core, 'admin_notice_invalid_user' )
-					);
-					return;
-				}
-			}
-
-			// Clean Up on Save Post.
-			if (
-				isset(
-					$_POST['alg_remove_old_slugs_on_save_post'],
-					$_POST['alg_remove_old_slugs_on_save_post_enabled']
-				)
-			) {
-				// Check nonce.
-				if (
-					! isset( $_REQUEST['alg_sm_on_save_post_nonce'] ) ||
-					! wp_verify_nonce(
-						sanitize_text_field( wp_unslash( $_REQUEST['alg_sm_on_save_post_nonce'] ) ),
-						'alg-sm-on-save-post'
-					)
-				) {
-					add_action(
-						'admin_notices',
-						array( alg_slugs_manager()->core, 'admin_notice_invalid_nonce' )
-					);
-					return;
-				}
-				update_option(
-					'alg_remove_old_slugs_on_save_post_enabled',
-					sanitize_text_field( wp_unslash( $_POST['alg_remove_old_slugs_on_save_post_enabled'] ) )
-				);
-			}
-
-			// Scheduled Clean Ups.
-			if (
-				isset(
-					$_POST['alg_remove_old_slugs_crons'],
-					$_POST['alg_remove_old_slugs_crons_interval']
-				)
-			) {
-				// Check nonce.
-				if (
-					! isset( $_REQUEST['alg_sm_crons_nonce'] ) ||
-					! wp_verify_nonce(
-						sanitize_text_field( wp_unslash( $_REQUEST['alg_sm_crons_nonce'] ) ),
-						'alg-sm-crons'
-					)
-				) {
-					add_action(
-						'admin_notices',
-						array( alg_slugs_manager()->core, 'admin_notice_invalid_nonce' )
-					);
-					return;
-				}
-				update_option(
-					'alg_remove_old_slugs_cron_interval',
-					sanitize_text_field( wp_unslash( $_POST['alg_remove_old_slugs_crons_interval'] ) )
-				);
-				do_action( 'alg_slugs_manager_save_settings_crons' );
-			}
-		}
-
-		/**
 		 * Add plugin options page.
 		 *
-		 * @version 2.8.0
+		 * @version 2.9.1
 		 * @since   1.0.0
 		 */
 		public function add_plugin_options_page() {
@@ -147,7 +94,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 
 			$admin_menu = WPFactory\WPFactory_Admin_Menu\WPFactory_Admin_Menu::get_instance();
 
-			add_submenu_page(
+			$this->page_hook = (string) add_submenu_page(
 				$admin_menu->get_menu_slug(),
 				esc_html__( 'Slugs Manager', 'remove-old-slugspermalinks' ),
 				esc_html__( 'Slugs Manager', 'remove-old-slugspermalinks' ),
@@ -160,17 +107,17 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get plugin icon.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   2.9.0
 		 */
 		public function get_plugin_icon() {
 			$plugin_icon = new WPFactory\WPFactory_Admin_Menu\Plugin_Icon();
 			$plugin_icon->set_args(
 				array(
-					'get_url_method'    => 'wporg_plugins_api',
-					'wporg_plugin_slug' => 'remove-old-slugspermalinks',
-					'style'             => 'vertical-align:middle;',
-					'height'            => 50,
+					'get_url_method' => 'manual',
+					'url'            => plugins_url( 'assets/images/icon.svg', ALG_SLUGS_MANAGER_FILE ),
+					'style'          => 'vertical-align:middle;',
+					'height'         => 50,
 				)
 			);
 			return $plugin_icon->get_plugin_icon_img_html();
@@ -260,7 +207,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display old slugs table.
 		 *
-		 * @version 2.8.0
+		 * @version 2.9.1
 		 * @since   2.4.0
 		 */
 		public function display_old_slugs_table() {
@@ -277,10 +224,19 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				'</em></p>'
 			);
 
-			$old_slugs     = alg_slugs_manager()->core->get_old_slugs();
-			$num_old_slugs = count( $old_slugs );
+			$num_old_slugs = alg_slugs_manager()->core->count_old_slugs();
 
 			if ( $num_old_slugs > 0 ) {
+				// Page.
+				$num_pages = (int) ceil( $num_old_slugs / self::OLD_SLUGS_PER_PAGE );
+				$page      = ( isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$page      = min( max( 1, $page ), $num_pages );
+				$offset    = ( $page - 1 ) * self::OLD_SLUGS_PER_PAGE;
+				$old_slugs = alg_slugs_manager()->core->get_old_slugs_page( self::OLD_SLUGS_PER_PAGE, $offset );
+
+				// Load all posts of the page at once, instead of one by one.
+				_prime_post_caches( array_unique( array_map( 'intval', wp_list_pluck( $old_slugs, 'post_id' ) ) ), true, false );
+
 				$table_data = array();
 
 				$table_data[] = array(
@@ -293,21 +249,26 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					__( 'Current Slug', 'remove-old-slugspermalinks' ),
 				);
 
-				$i = 0;
+				$i = $offset;
 				foreach ( $old_slugs as $old_slug ) {
 					++$i;
-					$post_type    = get_post_type( $old_slug->post_id );
-					$post_title   = get_the_title( $old_slug->post_id );
-					$current_slug = get_post( $old_slug->post_id );
-					$current_slug = $current_slug->post_name;
+					$post         = get_post( $old_slug->post_id );
 					$table_data[] = array(
-						'<input type="checkbox" class="alg-slugs-manager-post-checkbox" name="alg_slugs_manager_post_ids[]" value="' . $old_slug->post_id . '">',
+						'<input type="checkbox" class="alg-slugs-manager-post-checkbox" name="alg_slugs_manager_meta_ids[]" value="' . esc_attr( $old_slug->meta_id ) . '">',
 						$i,
-						$old_slug->meta_value,
-						'<a href="' . admin_url( 'post.php?post=' . $old_slug->post_id . '&action=edit' ) . '" target="_blank">' . $old_slug->post_id . '</a>',
-						'<a href="' . get_the_permalink( $old_slug->post_id ) . '" target="_blank">' . $post_title . '</a>',
-						$post_type,
-						$current_slug,
+						esc_html( $old_slug->meta_value ),
+						(
+							$post ?
+							'<a href="' . admin_url( 'post.php?post=' . $old_slug->post_id . '&action=edit' ) . '" target="_blank">' . $old_slug->post_id . '</a>' :
+							esc_html( $old_slug->post_id )
+						),
+						(
+							$post ?
+							'<a href="' . get_the_permalink( $post ) . '" target="_blank">' . get_the_title( $post ) . '</a>' :
+							'<em>' . esc_html__( 'This post no longer exists', 'remove-old-slugspermalinks' ) . '</em>'
+						),
+						( $post ? $post->post_type : '' ),
+						( $post ? $post->post_name : '' ),
 					);
 				}
 
@@ -317,16 +278,16 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 							class="button-primary"
 							type="submit"
 							name="alg_slugs_manager_remove_selected_old_slugs"
-							onclick="return confirm(\'' . __( 'Are you sure?', 'remove-old-slugspermalinks' ) . '\')"
-							value="' . __( 'Remove selected old slugs', 'remove-old-slugspermalinks' ) . '"
+							onclick="return confirm(\'' . esc_js( __( 'Are you sure?', 'remove-old-slugspermalinks' ) ) . '\')"
+							value="' . esc_attr__( 'Remove selected old slugs', 'remove-old-slugspermalinks' ) . '"
 						/>' .
 						' ' .
 						'<input
 							class="button-primary"
 							type="submit"
 							name="alg_slugs_manager_remove_old_slugs"
-							onclick="return confirm(\'' . __( 'Are you sure?', 'remove-old-slugspermalinks' ) . '\')"
-							value="' . __( 'Remove all old slugs', 'remove-old-slugspermalinks' ) . '"
+							onclick="return confirm(\'' . esc_js( __( 'Are you sure?', 'remove-old-slugspermalinks' ) ) . '\')"
+							value="' . esc_attr__( 'Remove all old slugs', 'remove-old-slugspermalinks' ) . '"
 						/>' .
 						' ' .
 						'<a class="button" href="' . admin_url( 'admin.php?page=alg-slugs-manager' ) . '">' .
@@ -335,12 +296,27 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					'</p>'
 				);
 
+				// Pages, only when there are too many old slugs for one page.
+				$pagination = (
+					$num_pages > 1 ?
+					'<p>' . paginate_links(
+						array(
+							'base'    => admin_url( 'admin.php?page=alg-slugs-manager&paged=%#%' ),
+							'format'  => '',
+							'current' => $page,
+							'total'   => $num_pages,
+						)
+					) . '</p>' :
+					''
+				);
+
 				$html .= (
 					'<p>' . sprintf(
 						/* Translators: %s: Number of slugs. */
-						__( '%s old slug(s) found.', 'remove-old-slugspermalinks' ),
+						_n( '%s old slug found.', '%s old slugs found.', $num_old_slugs, 'remove-old-slugspermalinks' ),
 						'<strong>' . $num_old_slugs . '</strong>'
 					) . '</p>' .
+					$pagination .
 					'<form method="post" action="">' .
 						$buttons .
 						$this->get_table_html(
@@ -374,7 +350,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display automatic clean ups options.
 		 *
-		 * @version 2.8.0
+		 * @version 2.9.1
 		 * @since   2.4.0
 		 */
 		public function display_automatic_clean_ups_options() {
@@ -438,7 +414,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				class="button-primary"
 				type="submit"
 				name="alg_remove_old_slugs_crons"
-				value="' . __( 'Save', 'remove-old-slugspermalinks' ) . '"' .
+				value="' . esc_attr__( 'Save', 'remove-old-slugspermalinks' ) . '"' .
 				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
 			'/>';
 			$form_crons .= '<input type="hidden" name="alg_sm_crons_nonce" value="' . esc_attr( wp_create_nonce( 'alg-sm-crons' ) ) . '">';
@@ -450,12 +426,19 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					/* Translators: %1$s: Date and time, %2$s: Date and time. */
 					__( 'Next old slugs clean up is scheduled on %1$s. Current time is %2$s.', 'remove-old-slugspermalinks' ),
 					'<code>' .
-						date_i18n( 'Y-m-d H:i:s', wp_next_scheduled( 'alg_remove_old_slugs_cron' ) ) .
+						get_date_from_gmt( gmdate( 'Y-m-d H:i:s', wp_next_scheduled( 'alg_remove_old_slugs_cron' ) ) ) .
 					'</code>',
 					'<code>' .
-						date_i18n( 'Y-m-d H:i:s', time() ) .
+						current_time( 'mysql' ) .
 					'</code>'
 				) .
+				'</em>';
+			} elseif (
+				'disabled' !== $selected &&
+				'' === apply_filters( 'alg_slugs_manager_core_settings', 'disabled' )
+			) {
+				$cron_info .= '<br><em>' .
+					esc_html__( 'Scheduled clean ups are not running. Click "Save" to start them.', 'remove-old-slugspermalinks' ) .
 				'</em>';
 			}
 
@@ -476,7 +459,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				class="button-primary"
 				type="submit"
 				name="alg_remove_old_slugs_on_save_post"
-				value="' . __( 'Save', 'remove-old-slugspermalinks' ) . '"' .
+				value="' . esc_attr__( 'Save', 'remove-old-slugspermalinks' ) . '"' .
 				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
 			'/>';
 			$form_on_save_post .= '<input type="hidden" name="alg_sm_on_save_post_nonce" value="' . esc_attr( wp_create_nonce( 'alg-sm-on-save-post' ) ) . '">';
@@ -520,7 +503,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display regenerate slugs options.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   2.4.0
 		 *
 		 * @todo (desc) `$post_types`: Better description, styling?
@@ -570,9 +553,11 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				type="submit"
 				name="alg_remove_old_slugs_regenerate_slugs"
 				onclick="return confirm(\'' .
-					__( 'There is no undo for this action.', 'remove-old-slugspermalinks' ) . ' ' .
-					__( 'Are you sure?', 'remove-old-slugspermalinks' ) . '\')"
-				value="' . __( 'Regenerate', 'remove-old-slugspermalinks' ) . '"' .
+					esc_js(
+						__( 'There is no undo for this action.', 'remove-old-slugspermalinks' ) . ' ' .
+						__( 'Are you sure?', 'remove-old-slugspermalinks' )
+					) . '\')"
+				value="' . esc_attr__( 'Regenerate', 'remove-old-slugspermalinks' ) . '"' .
 				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
 			'/>';
 			$form_regenerate .= '<input type="hidden" name="alg_sm_regenerate_slugs_nonce" value="' . esc_attr( wp_create_nonce( 'alg-sm-regenerate-slugs' ) ) . '">';
