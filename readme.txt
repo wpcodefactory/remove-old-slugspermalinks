@@ -36,6 +36,14 @@ In a neat interface, the plugin shows a list of all slugs that have changed, lis
 
 The interface allows you to select several slugs to be deleted, or all of them at once.
 
+### 🚀 Find What Uses a Slug ###
+
+Enter a slug or a full URL, and the plugin shows what uses it: a post, page, product, media file, category, tag, an item in the trash, or an old slug, with a link to open it.
+
+### 🚀 Download Old Slugs as CSV ###
+
+Download the full list of old slugs with their old and current URLs, to keep a copy before you remove them.
+
 ### 🚀 WooCommerce Products Support ###
 
 The plugin works on different types of posts, so if you have WooCommerce store with thousands of products, the plugin will scan all products old slugs and show products that have old slugs saved in database.

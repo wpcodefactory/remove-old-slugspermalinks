@@ -293,6 +293,10 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 						'<a class="button" href="' . admin_url( 'admin.php?page=alg-slugs-manager' ) . '">' .
 							__( 'Refresh list', 'remove-old-slugspermalinks' ) .
 						'</a>' .
+						' ' .
+						'<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin.php?page=alg-slugs-manager&alg_slugs_manager_download_old_slugs=1' ), 'alg-sm-download-old-slugs' ) ) . '">' .
+							esc_html__( 'Download CSV', 'remove-old-slugspermalinks' ) .
+						'</a>' .
 					'</p>'
 				);
 
@@ -589,15 +593,24 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display extra tools options.
 		 *
-		 * @version 2.7.0
+		 * @version 2.9.1
 		 * @since   2.5.1
 		 *
 		 * @todo (desc) Flush rewrite rules: Better desc, e.g., "what is a rewrite rule?", "why do we need to flush them?", etc.
 		 */
 		public function display_extra_tools_options() {
+			// Slug to find. Nothing is changed, so there is no nonce, and the address of the results can be shared.
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in `get_slug_from_text()`.
+			$find_slug = (
+				isset( $_GET['alg_sm_find_slug'] ) && is_string( $_GET['alg_sm_find_slug'] ) ?
+				alg_slugs_manager()->core->get_slug_from_text( wp_unslash( $_GET['alg_sm_find_slug'] ) ) :
+				false
+			);
+			// phpcs:enable
+
 			$html = (
 				'<hr>' .
-				'<h2>' .
+				'<h2 id="alg-slugs-manager-extra-tools">' .
 					'<span class="dashicons dashicons-admin-tools" style="color:gray;"></span> ' .
 					esc_html__( 'Extra Tools', 'remove-old-slugspermalinks' ) .
 				'</h2>'
@@ -610,6 +623,16 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					'<form method="post" action="">' .
 						'<input class="button-primary" type="submit" name="alg_sm_flush_rewrite_rules" value="' . esc_html__( 'Flush', 'remove-old-slugspermalinks' ) . '">' .
 						'<input type="hidden" name="alg_sm_flush_rewrite_rules_nonce" value="' . esc_attr( wp_create_nonce( 'alg-sm-flush-rewrite-rules' ) ) . '">' .
+					'</form>',
+				),
+				array(
+					'<strong>' . esc_html__( 'Find Slug', 'remove-old-slugspermalinks' ) . '</strong>',
+					'<em>' . esc_html__( 'Find what uses a slug: posts, pages, products, media files, categories, tags, items in the trash and old slugs. Enter the slug or the full URL.', 'remove-old-slugspermalinks' ) . '</em>',
+					'<form method="get" action="' . esc_url( admin_url( 'admin.php#alg-slugs-manager-extra-tools' ) ) . '">' .
+						'<input type="hidden" name="page" value="alg-slugs-manager">' .
+						'<label class="screen-reader-text" for="alg_sm_find_slug">' . esc_html__( 'Slug or URL', 'remove-old-slugspermalinks' ) . '</label>' .
+						'<input type="text" style="width:150px;" id="alg_sm_find_slug" name="alg_sm_find_slug" value="' . esc_attr( rawurldecode( (string) $find_slug ) ) . '"> ' .
+						'<input class="button-primary" type="submit" value="' . esc_attr__( 'Find', 'remove-old-slugspermalinks' ) . '">' .
 					'</form>',
 				),
 			);
@@ -627,7 +650,151 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				)
 			);
 
+			if ( false !== $find_slug ) {
+				$html .= $this->display_find_slug_results( $find_slug );
+			}
+
 			return $html;
+		}
+
+		/**
+		 * Display the results of the "Find Slug" tool.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $slug Slug.
+		 *
+		 * @return string
+		 */
+		private function display_find_slug_results( $slug ) {
+			if ( '' === $slug ) {
+				return '<p><strong>' . esc_html__( 'Please enter a slug.', 'remove-old-slugspermalinks' ) . '</strong></p>';
+			}
+
+			$found = alg_slugs_manager()->core->find_slug( $slug );
+			$rows  = array();
+
+			foreach ( $found['posts'] as $row ) {
+				$post = get_post( $row->ID );
+				if ( $post ) {
+					$status = get_post_status_object( $post->post_status );
+					$rows[] = $this->get_find_slug_post_row(
+						$post,
+						( 'attachment' !== $post->post_type && $status ? $status->label : '' )
+					);
+				}
+			}
+
+			foreach ( $found['terms'] as $term ) {
+				$taxonomy  = get_taxonomy( $term->taxonomy );
+				$edit_link = ( $taxonomy ? get_edit_term_link( (int) $term->term_id, $term->taxonomy ) : '' );
+				$rows[]    = array(
+					$this->get_link_html( $edit_link, $term->term_id ),
+					esc_html( $term->name ),
+					esc_html( $taxonomy ? $taxonomy->labels->singular_name : $term->taxonomy ),
+					'',
+				);
+			}
+
+			foreach ( $found['old_slugs'] as $row ) {
+				$post   = get_post( $row->post_id );
+				$label  = __( 'Old slug of this post', 'remove-old-slugspermalinks' );
+				$rows[] = (
+					$post ?
+					$this->get_find_slug_post_row( $post, $label ) :
+					array(
+						esc_html( $row->post_id ),
+						'<em>' . esc_html__( 'This post no longer exists', 'remove-old-slugspermalinks' ) . '</em>',
+						'',
+						esc_html__( 'Old slug', 'remove-old-slugspermalinks' ),
+					)
+				);
+			}
+
+			$slug_html = '<code>' . esc_html( rawurldecode( $slug ) ) . '</code>';
+
+			if ( empty( $rows ) ) {
+				return '<p><strong>' .
+					sprintf(
+						/* Translators: %s: Slug. */
+						esc_html__( 'No post, page, media file, category, tag or old slug uses %s.', 'remove-old-slugspermalinks' ),
+						$slug_html
+					) .
+				'</strong></p>';
+			}
+
+			array_unshift(
+				$rows,
+				array(
+					esc_html__( 'ID', 'remove-old-slugspermalinks' ),
+					esc_html__( 'Title', 'remove-old-slugspermalinks' ),
+					esc_html__( 'Type', 'remove-old-slugspermalinks' ),
+					esc_html__( 'Status', 'remove-old-slugspermalinks' ),
+				)
+			);
+
+			return (
+				'<p><strong>' .
+					/* Translators: %s: Slug. */
+					sprintf( esc_html__( '%s is used by:', 'remove-old-slugspermalinks' ), $slug_html ) .
+				'</strong></p>' .
+				$this->get_table_html(
+					$rows,
+					array(
+						'table_class'        => 'widefat striped',
+						'table_heading_type' => 'none',
+					)
+				)
+			);
+		}
+
+		/**
+		 * Get a post row for the "Find Slug" results.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param WP_Post $post   Post.
+		 * @param string  $status Text for the "Status" column.
+		 *
+		 * @return array
+		 */
+		private function get_find_slug_post_row( $post, $status ) {
+			$post_type = get_post_type_object( $post->post_type );
+
+			// Posts in the trash cannot be edited, so the link goes to the trash.
+			if ( 'trash' !== $post->post_status ) {
+				$link = get_edit_post_link( $post->ID, 'raw' );
+			} elseif ( 'attachment' === $post->post_type ) {
+				$link = admin_url( 'upload.php?mode=list&attachment-filter=trash' );
+			} else {
+				$link = ( $post_type && $post_type->show_ui ? admin_url( 'edit.php?post_status=trash&post_type=' . $post->post_type ) : '' );
+			}
+
+			$title = ( '' !== $post->post_title ? $post->post_title : __( '(no title)', 'remove-old-slugspermalinks' ) );
+
+			return array(
+				$this->get_link_html( $link, $post->ID ),
+				$this->get_link_html( ( 'publish' === $post->post_status ? get_permalink( $post ) : '' ), wp_strip_all_tags( $title ) ),
+				esc_html( $post_type ? $post_type->labels->singular_name : $post->post_type ),
+				esc_html( $status ),
+			);
+		}
+
+		/**
+		 * Get link HTML, or the text only when there is no link.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $url  URL.
+		 * @param string $text Text.
+		 *
+		 * @return string
+		 */
+		private function get_link_html( $url, $text ) {
+			return ( $url ? '<a href="' . esc_url( $url ) . '" target="_blank">' . esc_html( $text ) . '</a>' : esc_html( $text ) );
 		}
 
 		/**

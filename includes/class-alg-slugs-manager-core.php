@@ -35,11 +35,12 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Constructor.
 		 *
-		 * @version 2.5.1
+		 * @version 2.9.1
 		 * @since   2.4.0
 		 */
 		public function __construct() {
 			add_action( 'admin_init', array( $this, 'manage_old_slugs' ) );
+			add_action( 'admin_init', array( $this, 'download_old_slugs' ) );
 			add_action( 'admin_init', array( $this, 'maybe_flush_rewrite_rules' ) );
 		}
 
@@ -194,6 +195,194 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 					$offset
 				)
 			);
+		}
+
+		/**
+		 * Get the slug from the text the user entered: a slug, or the full address of a page.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $text Slug or URL, unslashed.
+		 *
+		 * @return string Slug, as WordPress saves it. Empty string if there is none.
+		 */
+		public function get_slug_from_text( $text ) {
+			$text = trim( $text );
+			if ( false !== strpos( $text, '/' ) ) {
+				$text  = preg_replace( array( '/[?#].*$/s', '~^([a-z][a-z0-9+.-]*:)?//[^/]*~i' ), '', $text );
+				$parts = explode( '/', trim( $text, '/' ) );
+				$text  = end( $parts );
+			}
+			// Decoded first, as `sanitize_text_field()` removes encoded characters, i.e., slugs in many languages.
+			return sanitize_title( sanitize_text_field( rawurldecode( $text ) ) );
+		}
+
+		/**
+		 * Find everything that uses a slug.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $slug Slug.
+		 *
+		 * @return array Lists of objects: `posts` (ID), `terms` (term_id, name, taxonomy), `old_slugs` (post_id).
+		 */
+		public function find_slug( $slug ) {
+			global $wpdb;
+
+			// WordPress adds a suffix to the slug when a post is moved to the trash.
+			// `_truncate_post_slug()` was renamed in WordPress 7.2.
+			$trashed_slug = ( function_exists( 'wp_truncate_slug' ) ? wp_truncate_slug( $slug, 191 ) : _truncate_post_slug( $slug, 191 ) ) . '__trashed';
+
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return array(
+				'posts'     => $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT ID FROM {$wpdb->posts}
+						WHERE post_name IN ( %s, %s ) AND post_type NOT IN ( 'revision', 'nav_menu_item', 'customize_changeset', 'oembed_cache', 'user_request' )
+						ORDER BY ID LIMIT 100",
+						$slug,
+						$trashed_slug
+					)
+				),
+				'terms'     => $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT t.term_id, t.name, tt.taxonomy FROM {$wpdb->terms} AS t
+						INNER JOIN {$wpdb->term_taxonomy} AS tt ON tt.term_id = t.term_id
+						WHERE t.slug = %s AND tt.taxonomy != 'nav_menu'
+						ORDER BY t.term_id LIMIT 100",
+						$slug
+					)
+				),
+				'old_slugs' => $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT DISTINCT post_id FROM {$wpdb->postmeta}
+						WHERE meta_key = '_wp_old_slug' AND meta_value = %s
+						ORDER BY post_id LIMIT 100",
+						$slug
+					)
+				),
+			);
+			// phpcs:enable
+		}
+
+		/**
+		 * Download all old slugs as a CSV file.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 */
+		public function download_old_slugs() {
+			if ( ! isset( $_GET['alg_slugs_manager_download_old_slugs'] ) ) {
+				return;
+			}
+
+			// Check nonce.
+			if (
+				! isset( $_GET['_wpnonce'] ) ||
+				! wp_verify_nonce(
+					sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ),
+					'alg-sm-download-old-slugs'
+				)
+			) {
+				add_action( 'admin_notices', array( $this, 'admin_notice_invalid_nonce' ) );
+				return;
+			}
+
+			// Check user permissions.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				add_action( 'admin_notices', array( $this, 'admin_notice_invalid_user' ) );
+				return;
+			}
+
+			// Remove anything that was printed before the file.
+			if ( ob_get_length() ) {
+				ob_clean();
+			}
+
+			nocache_headers();
+			header( 'Content-Type: text/csv; charset=utf-8' );
+			header( 'Content-Disposition: attachment; filename="old-slugs-' . current_time( 'Y-m-d' ) . '.csv"' );
+
+			$file = fopen( 'php://output', 'w' );
+			fwrite( $file, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark for Excel.
+			$this->write_old_slugs_csv( $file );
+			exit;
+		}
+
+		/**
+		 * Write all old slugs to a file in the CSV format.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param resource $file File.
+		 */
+		public function write_old_slugs_csv( $file ) {
+			$headings = array(
+				__( 'Old Slug', 'remove-old-slugspermalinks' ),
+				__( 'Old URL', 'remove-old-slugspermalinks' ),
+				__( 'Current URL', 'remove-old-slugspermalinks' ),
+				__( 'Current Slug', 'remove-old-slugspermalinks' ),
+				__( 'Post ID', 'remove-old-slugspermalinks' ),
+				__( 'Post Title', 'remove-old-slugspermalinks' ),
+				__( 'Post Type', 'remove-old-slugspermalinks' ),
+				__( 'Post Status', 'remove-old-slugspermalinks' ),
+			);
+			fputcsv( $file, $headings, ',', '"', '' );
+
+			$per_page = 500;
+			$offset   = 0;
+			do {
+				$old_slugs = $this->get_old_slugs_page( $per_page, $offset );
+				$offset   += $per_page;
+
+				_prime_post_caches( array_unique( array_map( 'intval', wp_list_pluck( $old_slugs, 'post_id' ) ) ), true, false );
+
+				foreach ( $old_slugs as $old_slug ) {
+					$post    = get_post( $old_slug->post_id );
+					$old_url = '';
+					$url     = '';
+					if ( $post && 'publish' === $post->post_status ) {
+						$old_post            = clone $post;
+						$old_post->post_name = $old_slug->meta_value;
+						$old_url             = get_permalink( $old_post );
+						$url                 = get_permalink( $post );
+					}
+					$row = array(
+						$old_slug->meta_value,
+						$old_url,
+						$url,
+						( $post ? $post->post_name : '' ),
+						$old_slug->post_id,
+						( $post ? $post->post_title : '' ),
+						( $post ? $post->post_type : '' ),
+						( $post ? $post->post_status : '' ),
+					);
+					fputcsv( $file, array_map( array( $this, 'escape_csv_cell' ), $row ), ',', '"', '' );
+				}
+
+				// Free the memory of the posts that are already written.
+				if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_runtime' ) ) {
+					call_user_func( 'wp_cache_flush_runtime' ); // WordPress 6.0 and newer.
+				}
+			} while ( count( $old_slugs ) === $per_page );
+		}
+
+		/**
+		 * Escape CSV cell, so that spreadsheet apps do not run it as a formula.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $value Cell value.
+		 *
+		 * @return string
+		 */
+		private function escape_csv_cell( $value ) {
+			$value = (string) $value;
+			return ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ? "'" . $value : $value );
 		}
 
 		/**
