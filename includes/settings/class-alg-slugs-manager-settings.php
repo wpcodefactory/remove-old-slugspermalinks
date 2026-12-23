@@ -58,7 +58,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		}
 
 		/**
-		 * Add select all script.
+		 * Add select all script, and the style of the page.
 		 *
 		 * @version 2.9.1
 		 * @since   2.5.0
@@ -78,6 +78,13 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				array( 'jquery' ),
 				ALG_SLUGS_MANAGER_VERSION,
 				true
+			);
+			$css_file = 'assets/css/alg-slugs-manager-admin.css';
+			wp_enqueue_style(
+				'alg-slugs-manager-admin',
+				plugins_url( $css_file, ALG_SLUGS_MANAGER_FILE ),
+				array(),
+				ALG_SLUGS_MANAGER_VERSION . '.' . filemtime( plugin_dir_path( ALG_SLUGS_MANAGER_FILE ) . $css_file ) // Caches must not serve an older file.
 			);
 		}
 
@@ -126,7 +133,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Create admin page.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   1.0.0
 		 *
 		 * @todo (dev) Split it into a separate sections.
@@ -135,12 +142,16 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html = '';
 
 			// Header.
-			$html .= '<div class="wrap">';
+			$html .= '<div class="wrap alg-sm">';
 			$html .= '<h1>' .
 				wp_kses_post( $this->get_plugin_icon() ) .
 				' ' .
 				esc_html__( 'Slugs Manager', 'remove-old-slugspermalinks' ) .
 			'</h1>';
+
+			// "Do more with Pro" box, next to the tools. Empty in Pro.
+			$pro_box = apply_filters( 'alg_slugs_manager_core_settings', $this->get_pro_box_html() );
+			$html   .= '<div class="alg-sm-layout' . ( '' !== $pro_box ? ' has-pro-box' : '' ) . '">' . $pro_box . '<div class="alg-sm-main">';
 
 			// Old slugs.
 			$html .= $this->display_old_slugs_table();
@@ -155,7 +166,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html .= $this->display_extra_tools_options();
 
 			// The end.
-			$html .= '</div>';
+			$html .= '</div></div></div>';
 
 			echo wp_kses( $html, $this->get_allowed_html() );
 		}
@@ -163,7 +174,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get allowed HTML tags for the plugin's admin pages.
 		 *
-		 * @version 2.9.0
+		 * @version 2.9.1
 		 * @since   2.9.0
 		 */
 		public function get_allowed_html() {
@@ -198,10 +209,85 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				'min'      => true,
 				'max'      => true,
 				'disabled' => true,
+				'checked'  => true,
 				'onclick'  => true,
 			);
 
 			return $allowed_html;
+		}
+
+		/**
+		 * Get Pro URL.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @return string
+		 */
+		private function get_pro_url() {
+			return 'https://wpfactory.com/item/slugs-manager-wordpress-plugin/';
+		}
+
+		/**
+		 * Get "Do more with Pro" box HTML.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @return string
+		 */
+		private function get_pro_box_html() {
+			$features = array(
+				esc_html__( 'Clean up old slugs on a schedule, from every minute to once a week', 'remove-old-slugspermalinks' ),
+				esc_html__( 'Clean up the old slugs of a post each time it is saved', 'remove-old-slugspermalinks' ),
+				esc_html__( 'Regenerate slugs from titles, for the post types you choose', 'remove-old-slugspermalinks' ),
+			);
+			return (
+				'<div class="alg-sm-card alg-sm-pro-box">' .
+					'<h2>' . esc_html__( 'Do more with Pro', 'remove-old-slugspermalinks' ) . '</h2>' .
+					'<ul><li>' . implode( '</li><li>', $features ) . '</li></ul>' .
+					'<a class="button button-primary" target="_blank" href="' . esc_url( $this->get_pro_url() ) . '">' .
+						esc_html__( 'Get the Pro version', 'remove-old-slugspermalinks' ) .
+					'</a>' .
+				'</div>'
+			);
+		}
+
+		/**
+		 * Get card start HTML. The card is closed with `</div>`.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 *
+		 * @param string $icon     Dashicon name.
+		 * @param string $title    Title.
+		 * @param string $desc     Description HTML.
+		 * @param string $id       Title ID.
+		 * @param string $pro_note For the sections that are only in Pro: note for the free version, HTML.
+		 *
+		 * @return string
+		 */
+		private function get_card_start_html( $icon, $title, $desc = '', $id = '', $pro_note = '' ) {
+			$badge  = '';
+			$button = '';
+			if ( '' !== $pro_note ) {
+				$pro_note = apply_filters( 'alg_slugs_manager_core_settings', '<p>' . $pro_note . '</p>' );
+			}
+			if ( '' !== $pro_note ) {
+				$badge  = ' <a class="alg-sm-pro-badge" target="_blank" href="' . esc_url( $this->get_pro_url() ) . '">' . esc_html__( 'Pro', 'remove-old-slugspermalinks' ) . '</a>';
+				$button = '<a class="button alg-sm-pro-button" target="_blank" href="' . esc_url( $this->get_pro_url() ) . '">' . esc_html__( 'Unlock with Pro', 'remove-old-slugspermalinks' ) . '</a>';
+			}
+			return (
+				'<div class="alg-sm-card' . ( '' !== $pro_note ? ' is-pro' : '' ) . '">' .
+				'<div class="alg-sm-card__head">' .
+					'<h2' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>' .
+						'<span class="dashicons dashicons-' . esc_attr( $icon ) . '"></span> ' . esc_html( $title ) . $badge .
+					'</h2>' .
+					( '' !== $desc ? '<p>' . $desc . '</p>' : '' ) .
+					$pro_note .
+					$button .
+				'</div>'
+			);
 		}
 
 		/**
@@ -213,16 +299,12 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		public function display_old_slugs_table() {
 			$html = '';
 
-			$html .= (
-				'<hr>' .
-				'<h2>' .
-					'<span class="dashicons dashicons-search" style="color:gray;"></span> ' .
-					__( 'Old Slugs', 'remove-old-slugspermalinks' ) .
-				'</h2>' .
-				'<p><em>' .
-					__( 'This tool removes old slugs (permalinks) from database.', 'remove-old-slugspermalinks' ) .
-				'</em></p>'
+			$html .= $this->get_card_start_html(
+				'search',
+				__( 'Old Slugs', 'remove-old-slugspermalinks' ),
+				esc_html__( 'This tool removes old slugs (permalinks) from database.', 'remove-old-slugspermalinks' )
 			);
+			$html .= '<div class="alg-sm-card__body">';
 
 			$num_old_slugs = alg_slugs_manager()->core->count_old_slugs();
 
@@ -323,13 +405,15 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					$pagination .
 					'<form method="post" action="">' .
 						$buttons .
-						$this->get_table_html(
-							$table_data,
-							array(
-								'table_class'        => 'widefat striped',
-								'table_heading_type' => 'none',
-							)
-						) .
+						'<div class="alg-sm-table">' .
+							$this->get_table_html(
+								$table_data,
+								array(
+									'table_class'        => 'widefat striped',
+									'table_heading_type' => 'none',
+								)
+							) .
+						'</div>' .
 						$buttons .
 						'<input type="hidden" name="alg_sm_remove_old_slugs_nonce" value="' . esc_attr( wp_create_nonce( 'alg-sm-remove-old-slugs' ) ) . '">' .
 					'</form>'
@@ -348,6 +432,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				);
 			}
 
+			$html .= '</div></div>';
+
 			return $html;
 		}
 
@@ -361,25 +447,25 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html = '';
 
 			// Header.
-			$html .= '<h4>' . __( 'Automatic Clean Ups', 'remove-old-slugspermalinks' ) . '</h4>';
-			$html .= apply_filters(
-				'alg_slugs_manager_core_settings',
-				'<h4 style="padding: 10px; background-color: white;">' .
+			$html .= $this->get_card_start_html(
+				'clock',
+				__( 'Automatic Clean Ups', 'remove-old-slugspermalinks' ),
+				'',
+				'',
 				sprintf(
 					/* Translators: %s: Plugin link. */
 					__( 'You will need %s plugin to enable automatic old slugs clean ups.', 'remove-old-slugspermalinks' ),
-					'<a href="https://wpfactory.com/item/slugs-manager-wordpress-plugin/" target="_blank">' .
+					'<a href="' . esc_url( $this->get_pro_url() ) . '" target="_blank">' .
 						__( 'Slugs Manager Pro', 'remove-old-slugspermalinks' ) .
 					'</a>'
-				) .
-				'</h4>'
+				)
 			);
 			if (
 				isset( $_GET['alg_debug'] ) && // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				defined( 'DISABLE_WP_CRON' ) &&
 				DISABLE_WP_CRON
 			) {
-				$html .= '<h4 style="padding: 20px; background-color: #dddddd;">' .
+				$html .= '<p class="alg-sm-note">' .
 				sprintf(
 					/* Translators: %1$s: Constant name, %2$s: Constant value, %3$s: File name. */
 					__( '%1$s is set to %2$s in your %3$s file - "Scheduled Clean Ups" won\'t work.', 'remove-old-slugspermalinks' ),
@@ -387,7 +473,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					'<code>true</code>',
 					'<code>wp-config.php</code>'
 				) .
-				'</h4>';
+				'</p>';
 			}
 
 			// Scheduled clean ups.
@@ -449,16 +535,18 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			// Clean up on save post.
 			$form_on_save_post  = '';
 			$form_on_save_post .= '<form method="post" action="">';
-			$form_on_save_post .= '<select
-				style="width:150px;"
-				name="alg_remove_old_slugs_on_save_post_enabled"
-				id="alg_remove_old_slugs_on_save_post_enabled"' .
+			$form_on_save_post .= '<input type="hidden" name="alg_remove_old_slugs_on_save_post_enabled" value="no"' .
 				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
 			'>';
-			$selected           = esc_attr( get_option( 'alg_remove_old_slugs_on_save_post_enabled', 'no' ) );
-			$form_on_save_post .= '<option value="no" ' . selected( $selected, 'no', false ) . '>' . __( 'No', 'remove-old-slugspermalinks' ) . '</option>';
-			$form_on_save_post .= '<option value="yes" ' . selected( $selected, 'yes', false ) . '>' . __( 'Yes', 'remove-old-slugspermalinks' ) . '</option>';
-			$form_on_save_post .= '</select> ';
+			$form_on_save_post .= '<input
+				type="checkbox"
+				class="alg-sm-switch"
+				name="alg_remove_old_slugs_on_save_post_enabled"
+				id="alg_remove_old_slugs_on_save_post_enabled"
+				value="yes" ' .
+				checked( get_option( 'alg_remove_old_slugs_on_save_post_enabled', 'no' ), 'yes', false ) . ' ' .
+				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
+			'> ';
 			$form_on_save_post .= '<input
 				class="button-primary"
 				type="submit"
@@ -472,7 +560,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			// Final output.
 			$table_data = array(
 				array(
-					'<strong>' . __( 'Scheduled Clean Ups', 'remove-old-slugspermalinks' ) . '</strong>',
+					'<label for="alg_remove_old_slugs_crons_interval">' . __( 'Scheduled Clean Ups', 'remove-old-slugspermalinks' ) . '</label>',
 					'<em>' .
 						sprintf(
 							/* Translators: %s: Interval list. */
@@ -483,7 +571,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					$form_crons,
 				),
 				array(
-					'<strong>' . __( 'Clean Up on Save Post', 'remove-old-slugspermalinks' ) . '</strong>',
+					'<label for="alg_remove_old_slugs_on_save_post_enabled">' . __( 'Clean Up on Save Post', 'remove-old-slugspermalinks' ) . '</label>',
 					'<em>' . __( 'Set old slugs to be cleared automatically, when post is saved.', 'remove-old-slugspermalinks' ) . '</em>',
 					$form_on_save_post,
 				),
@@ -491,15 +579,12 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html      .= $this->get_table_html(
 				$table_data,
 				array(
-					'table_class'        => 'widefat striped',
+					'table_class'        => 'alg-sm-rows',
 					'table_heading_type' => 'none',
-					'columns_styles'     => array(
-						'width:20%;',
-						'width:40%;',
-						'width:20%;',
-					),
 				)
 			);
+
+			$html .= '</div>';
 
 			return $html;
 		}
@@ -516,23 +601,17 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html = '';
 
 			// Header.
-			$html .= (
-				'<hr>' .
-				'<h2>' .
-					'<span class="dashicons dashicons-image-rotate" style="color:gray;"></span> ' .
-					__( 'Regenerate Slugs', 'remove-old-slugspermalinks' ) .
-				'</h2>' .
-				apply_filters(
-					'alg_slugs_manager_core_settings',
-					'<h4 style="padding: 10px; background-color: white;">' .
-						sprintf(
-							/* Translators: %s: Plugin link. */
-							__( 'You will need %s plugin to enable slugs regeneration.', 'remove-old-slugspermalinks' ),
-							'<a href="https://wpfactory.com/item/slugs-manager-wordpress-plugin/" target="_blank">' .
-								__( 'Slugs Manager Pro', 'remove-old-slugspermalinks' ) .
-							'</a>'
-						) .
-					'</h4>'
+			$html .= $this->get_card_start_html(
+				'image-rotate',
+				__( 'Regenerate Slugs', 'remove-old-slugspermalinks' ),
+				'',
+				'',
+				sprintf(
+					/* Translators: %s: Plugin link. */
+					__( 'You will need %s plugin to enable slugs regeneration.', 'remove-old-slugspermalinks' ),
+					'<a href="' . esc_url( $this->get_pro_url() ) . '" target="_blank">' .
+						__( 'Slugs Manager Pro', 'remove-old-slugspermalinks' ) .
+					'</a>'
 				)
 			);
 
@@ -544,7 +623,9 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					$post_type .
 				'</option>';
 			}
-			$post_types = '<select style="width:150px;" multiple name="alg_sm_regenerate_slugs_post_types[]">' .
+			$post_types = '<select style="width:150px;" multiple id="alg_sm_regenerate_slugs_post_types" name="alg_sm_regenerate_slugs_post_types[]" ' .
+				apply_filters( 'alg_slugs_manager_core_settings', 'disabled' ) .
+			'>' .
 				$post_types_options .
 			'</select>';
 
@@ -570,7 +651,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			// Final output.
 			$table_data = array(
 				array(
-					'<strong>' . __( 'Regenerate Slugs', 'remove-old-slugspermalinks' ) . '</strong>',
+					'<label for="alg_sm_regenerate_slugs_post_types">' . __( 'Regenerate Slugs', 'remove-old-slugspermalinks' ) . '</label>',
 					'<em>' . __( 'Regenerate slug from <strong>title</strong> for all posts.', 'remove-old-slugspermalinks' ) . '</em>',
 					$form_regenerate,
 				),
@@ -578,15 +659,12 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html      .= $this->get_table_html(
 				$table_data,
 				array(
-					'table_class'        => 'widefat striped',
+					'table_class'        => 'alg-sm-rows',
 					'table_heading_type' => 'none',
-					'columns_styles'     => array(
-						'width:20%;',
-						'width:40%;',
-						'width:20%;',
-					),
 				)
 			);
+			$html .= '</div>';
+
 			return $html;
 		}
 
@@ -608,12 +686,11 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			);
 			// phpcs:enable
 
-			$html = (
-				'<hr>' .
-				'<h2 id="alg-slugs-manager-extra-tools">' .
-					'<span class="dashicons dashicons-admin-tools" style="color:gray;"></span> ' .
-					esc_html__( 'Extra Tools', 'remove-old-slugspermalinks' ) .
-				'</h2>'
+			$html = $this->get_card_start_html(
+				'admin-tools',
+				__( 'Extra Tools', 'remove-old-slugspermalinks' ),
+				'',
+				'alg-slugs-manager-extra-tools'
 			);
 
 			$table_data = array(
@@ -626,11 +703,10 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 					'</form>',
 				),
 				array(
-					'<strong>' . esc_html__( 'Find Slug', 'remove-old-slugspermalinks' ) . '</strong>',
+					'<label for="alg_sm_find_slug">' . esc_html__( 'Find Slug', 'remove-old-slugspermalinks' ) . '</label>',
 					'<em>' . esc_html__( 'Find what uses a slug: posts, pages, products, media files, categories, tags, items in the trash and old slugs. Enter the slug or the full URL.', 'remove-old-slugspermalinks' ) . '</em>',
 					'<form method="get" action="' . esc_url( admin_url( 'admin.php#alg-slugs-manager-extra-tools' ) ) . '">' .
 						'<input type="hidden" name="page" value="alg-slugs-manager">' .
-						'<label class="screen-reader-text" for="alg_sm_find_slug">' . esc_html__( 'Slug or URL', 'remove-old-slugspermalinks' ) . '</label>' .
 						'<input type="text" style="width:150px;" id="alg_sm_find_slug" name="alg_sm_find_slug" value="' . esc_attr( rawurldecode( (string) $find_slug ) ) . '"> ' .
 						'<input class="button-primary" type="submit" value="' . esc_attr__( 'Find', 'remove-old-slugspermalinks' ) . '">' .
 					'</form>',
@@ -640,19 +716,16 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html .= $this->get_table_html(
 				$table_data,
 				array(
-					'table_class'        => 'widefat striped',
+					'table_class'        => 'alg-sm-rows',
 					'table_heading_type' => 'none',
-					'columns_styles'     => array(
-						'width:20%;',
-						'width:40%;',
-						'width:20%;',
-					),
 				)
 			);
 
 			if ( false !== $find_slug ) {
 				$html .= $this->display_find_slug_results( $find_slug );
 			}
+
+			$html .= '</div>';
 
 			return $html;
 		}

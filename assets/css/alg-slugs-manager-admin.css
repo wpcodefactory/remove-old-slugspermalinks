@@ -1,0 +1,385 @@
+/**
+ * Slugs Manager - Admin CSS
+ *
+ * Loaded on the plugin's own page only.
+ *
+ * @version 2.9.1
+ * @since   2.9.1
+ *
+ * @author WPFactory
+ */
+
+.alg-sm {
+	--alg-sm-accent: var(--wp-admin-theme-color, #2271b1);
+	--alg-sm-line: #e0e0e0;
+	max-width: 1000px;
+}
+
+.alg-sm > h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.alg-sm > h1 img {
+	border-radius: 8px;
+}
+
+/* Cards. */
+.alg-sm-card {
+	margin: 0 0 20px;
+	border: 1px solid var(--alg-sm-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.alg-sm-card__head {
+	padding: 16px 24px;
+	border-bottom: 1px solid var(--alg-sm-line);
+}
+
+.alg-sm-card__head h2 {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+/* The title is under the admin bar without this, when the page scrolls to the results of a search. */
+.alg-sm-card__head h2[id] {
+	scroll-margin-top: 60px;
+}
+
+.alg-sm-card__head .dashicons {
+	color: #757575;
+}
+
+.alg-sm-card__head p {
+	max-width: 760px;
+	margin: 6px 0 0;
+	color: #50575e;
+}
+
+/* Options that are only in Pro. */
+.alg-sm .alg-sm-pro-badge {
+	display: inline-block;
+	margin-inline-start: 6px;
+	padding: 0 8px;
+	border-radius: 10px;
+	background: var(--alg-sm-accent);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-decoration: none;
+	vertical-align: 1px;
+}
+
+.alg-sm-card.is-pro {
+	border-color: var(--alg-sm-accent);
+}
+
+.alg-sm-card.is-pro .alg-sm-card__head {
+	border-radius: 7px 7px 0 0;
+	background: #f0f6fc;
+	background: color-mix(in srgb, var(--alg-sm-accent) 7%, #fff);
+}
+
+.alg-sm-card__head:has(.alg-sm-pro-button) {
+	position: relative;
+	padding-inline-end: 190px;
+}
+
+.alg-sm-card__head .alg-sm-pro-button {
+	position: absolute;
+	top: 10px;
+	inset-inline-end: 24px;
+	min-height: 32px;
+	line-height: 30px;
+}
+
+/* A box next to the settings. */
+.alg-sm:has(.has-pro-box) {
+	max-width: 1320px;
+}
+
+.alg-sm-layout.has-pro-box {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 20px;
+	align-items: start;
+}
+
+.alg-sm-layout.has-pro-box > .alg-sm-main {
+	grid-row: 1;
+	grid-column: 1;
+	min-width: 0;
+}
+
+.alg-sm-pro-box {
+	position: sticky;
+	top: 52px;
+	grid-row: 1;
+	grid-column: 2;
+	padding: 20px 24px 24px;
+	border-top: 4px solid var(--alg-sm-accent);
+}
+
+.alg-sm-pro-box h2 {
+	margin: 0 0 12px;
+	font-size: 16px;
+}
+
+.alg-sm-pro-box ul {
+	margin: 0 0 16px;
+}
+
+.alg-sm-pro-box li {
+	position: relative;
+	margin: 0 0 10px;
+	padding-inline-start: 24px;
+	line-height: 1.45;
+}
+
+.alg-sm-pro-box li::before {
+	content: "\f147";
+	position: absolute;
+	top: 0;
+	inset-inline-start: 0;
+	color: var(--alg-sm-accent);
+	font: 20px/1 dashicons;
+}
+
+@media screen and (max-width: 1200px) {
+
+	.alg-sm-layout.has-pro-box {
+		display: block;
+	}
+
+	.alg-sm-pro-box {
+		position: static;
+	}
+
+	.alg-sm-pro-box ul {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		column-gap: 24px;
+	}
+}
+
+/* Yes or no. It is a normal checkbox. */
+.alg-sm input[type="checkbox"].alg-sm-switch {
+	position: relative;
+	box-sizing: border-box;
+	width: 36px;
+	min-width: 36px;
+	height: 20px;
+	margin: 4px 0;
+	border: 1px solid #757575;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.alg-sm input[type="checkbox"].alg-sm-switch::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	float: none;
+	width: 12px;
+	height: 12px;
+	margin: 0;
+	border-radius: 50%;
+	background: #757575;
+	transition: transform 0.15s;
+}
+
+.alg-sm input[type="checkbox"].alg-sm-switch:checked {
+	border-color: var(--alg-sm-accent);
+	background: var(--alg-sm-accent);
+}
+
+.alg-sm input[type="checkbox"].alg-sm-switch:checked::before {
+	background: #fff;
+	transform: translateX(16px);
+}
+
+.rtl .alg-sm input[type="checkbox"].alg-sm-switch::before {
+	right: 3px;
+	left: auto;
+}
+
+.rtl .alg-sm input[type="checkbox"].alg-sm-switch:checked::before {
+	transform: translateX(-16px);
+}
+
+.alg-sm input[type="checkbox"].alg-sm-switch:focus-visible {
+	outline: 2px solid var(--alg-sm-accent);
+	outline-offset: 2px;
+}
+
+.alg-sm input[type="checkbox"].alg-sm-switch:disabled {
+	opacity: 0.45;
+}
+
+/* Rows: name, description, form. */
+.alg-sm-rows {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.alg-sm-rows td {
+	padding: 14px 24px 14px 0;
+	vertical-align: middle;
+}
+
+.alg-sm-rows td:first-child {
+	width: 190px;
+	padding-inline-start: 24px;
+	font-weight: 500;
+}
+
+.alg-sm-rows td:last-child {
+	width: 270px;
+}
+
+.alg-sm-rows tr + tr > td {
+	border-top: 1px solid #f0f0f0;
+}
+
+.alg-sm-rows strong {
+	font-weight: 500;
+}
+
+.alg-sm-rows td > em {
+	color: #50575e;
+	font-style: normal;
+}
+
+.alg-sm-rows form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.alg-sm-note {
+	margin: 0;
+	padding: 12px 24px;
+	border-bottom: 1px solid var(--alg-sm-line);
+	background: #fcf9e8;
+}
+
+/* Lists. */
+.alg-sm-card__body {
+	padding: 4px 24px 8px;
+}
+
+.alg-sm-table {
+	overflow-x: auto;
+	border: 1px solid var(--alg-sm-line);
+	border-radius: 8px;
+}
+
+.alg-sm-table .widefat,
+.alg-sm-rows ~ .widefat {
+	border: 0;
+	box-shadow: none;
+}
+
+.alg-sm-table .widefat td {
+	vertical-align: middle;
+}
+
+/* Long slugs: the "Old Slug" and "Current Slug" columns. */
+.alg-sm-table .widefat td:nth-child(3),
+.alg-sm-table .widefat td:nth-child(7) {
+	overflow-wrap: anywhere;
+}
+
+.alg-sm-table .widefat tr:first-child td,
+.alg-sm-rows ~ .widefat tr:first-child td {
+	font-weight: 600;
+}
+
+/* Results of the "Find Slug" tool. */
+.alg-sm-rows ~ p {
+	margin: 0;
+	padding: 14px 24px;
+	border-top: 1px solid var(--alg-sm-line);
+}
+
+.alg-sm-rows ~ .widefat {
+	border-top: 1px solid var(--alg-sm-line);
+	border-radius: 0 0 8px 8px;
+}
+
+.alg-sm-rows ~ .widefat td {
+	padding-inline: 24px 0;
+	overflow-wrap: break-word;
+}
+
+@media screen and (max-width: 782px) {
+
+	.alg-sm-card__head {
+		padding: 14px 16px;
+	}
+
+	.alg-sm-card__head:has(.alg-sm-pro-button) {
+		padding-inline-end: 16px;
+	}
+
+	.alg-sm-card__head .alg-sm-pro-button {
+		position: static;
+		margin-top: 10px;
+	}
+
+	.alg-sm-pro-box ul {
+		display: block;
+	}
+
+	.alg-sm-card__body {
+		padding: 4px 16px 8px;
+	}
+
+	.alg-sm-card__body .button,
+	.alg-sm-card__body .button-primary {
+		margin-bottom: 6px;
+	}
+
+	.alg-sm-table .widefat {
+		min-width: 640px;
+	}
+
+	.alg-sm-rows tr {
+		display: block;
+		padding: 14px 16px;
+	}
+
+	.alg-sm-rows tr + tr {
+		border-top: 1px solid #f0f0f0;
+	}
+
+	.alg-sm-rows td,
+	.alg-sm-rows td:first-child,
+	.alg-sm-rows td:last-child {
+		display: block;
+		width: auto;
+		padding: 0 0 8px;
+		border: 0 !important;
+	}
+
+	.alg-sm-rows td:last-child {
+		padding-bottom: 0;
+	}
+
+	.alg-sm-rows ~ p {
+		padding: 14px 16px;
+	}
+
+	.alg-sm-rows ~ .widefat td {
+		padding-inline: 16px 0;
+	}
+}
