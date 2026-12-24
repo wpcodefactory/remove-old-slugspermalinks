@@ -123,11 +123,40 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 				array(
 					'get_url_method' => 'manual',
 					'url'            => plugins_url( 'assets/images/icon.svg', ALG_SLUGS_MANAGER_FILE ),
-					'style'          => 'vertical-align:middle;',
-					'height'         => 50,
+					'height'         => 40,
 				)
 			);
 			return $plugin_icon->get_plugin_icon_img_html();
+		}
+
+		/**
+		 * Get the bar at the top of the plugin's page: logo, name, version and links.
+		 *
+		 * @version 2.9.1
+		 * @since   2.9.1
+		 */
+		private function get_header_html() {
+			return '<div class="alg-sm-header">' .
+				$this->get_plugin_icon() .
+				'<div class="alg-sm-header__name">' .
+					'<h1>' . esc_html__( 'Slugs Manager', 'remove-old-slugspermalinks' ) . '</h1>' .
+					'<span>' .
+						sprintf(
+							/* Translators: %s: Version number. */
+							esc_html__( 'Version %s', 'remove-old-slugspermalinks' ),
+							esc_html( ALG_SLUGS_MANAGER_VERSION )
+						) .
+					'</span>' .
+				'</div>' .
+				'<div class="alg-sm-header__links">' .
+					'<a href="https://wpfactory.com/docs/slugs-manager-delete-old-permalinks/" target="_blank">' .
+						esc_html__( 'Documentation', 'remove-old-slugspermalinks' ) .
+					'</a>' .
+					'<a href="https://wpfactory.com/contact-us/" target="_blank">' .
+						esc_html__( 'Support', 'remove-old-slugspermalinks' ) .
+					'</a>' .
+				'</div>' .
+			'</div>';
 		}
 
 		/**
@@ -142,12 +171,11 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 			$html = '';
 
 			// Header.
+			$html .= $this->get_header_html();
+
+			// The page. WordPress moves its notices under the line, so they do not cover the header.
 			$html .= '<div class="wrap alg-sm">';
-			$html .= '<h1>' .
-				wp_kses_post( $this->get_plugin_icon() ) .
-				' ' .
-				esc_html__( 'Slugs Manager', 'remove-old-slugspermalinks' ) .
-			'</h1>';
+			$html .= '<hr class="wp-header-end">';
 
 			// "Do more with Pro" box, next to the tools. Empty in Pro.
 			$pro_box = apply_filters( 'alg_slugs_manager_core_settings', $this->get_pro_box_html() );

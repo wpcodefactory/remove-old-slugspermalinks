@@ -15,15 +15,64 @@
 	max-width: 1000px;
 }
 
-.alg-sm > h1 {
+/* The bar at the top: as wide as the page, right under the admin bar. */
+.alg-sm-header {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	margin-bottom: 12px;
+	gap: 14px;
+	margin-inline-start: -20px;
+	padding: 14px 22px;
+	border-bottom: 1px solid #e0e0e0;
+	background: #fff;
 }
 
-.alg-sm > h1 img {
-	border-radius: 8px;
+.alg-sm-header img {
+	flex: none;
+	width: 40px;
+	height: 40px;
+}
+
+.alg-sm-header__name {
+	flex: 1;
+	min-width: 0;
+}
+
+.alg-sm-header__name h1 {
+	margin: 0;
+	padding: 0;
+	color: #1d2327;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.alg-sm-header__name span {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.alg-sm-header__links {
+	display: flex;
+	flex: none;
+	gap: 20px;
+}
+
+.alg-sm-header__links a {
+	text-decoration: none;
+}
+
+.alg-sm-header__links a:hover {
+	text-decoration: underline;
+}
+
+.update-nag ~ .alg-sm-header {
+	margin-top: 15px;
+}
+
+.alg-sm-header + .alg-sm {
+	margin-top: 20px;
 }
 
 /* Cards. */
@@ -322,6 +371,18 @@
 }
 
 @media screen and (max-width: 782px) {
+
+	.alg-sm-header {
+		flex-wrap: wrap;
+		margin-inline-start: -10px;
+		padding: 12px 10px;
+	}
+
+	.alg-sm-header__links {
+		box-sizing: border-box;
+		flex-basis: 100%;
+		padding-inline-start: 54px;
+	}
 
 	.alg-sm-card__head {
 		padding: 14px 16px;
