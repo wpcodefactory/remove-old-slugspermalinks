@@ -2,7 +2,7 @@
 /**
  * Slugs Manager - Core Class
  *
- * @version 2.9.1
+ * @version 2.10.0
  * @since   2.4.0
  *
  * @author WPFactory
@@ -17,7 +17,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 	/**
 	 * Alg_Slugs_Manager_Core class.
 	 *
-	 * @version 2.9.1
+	 * @version 2.10.0
 	 * @since   2.4.0
 	 */
 	class Alg_Slugs_Manager_Core {
@@ -35,7 +35,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Constructor.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 */
 		public function __construct() {
@@ -79,7 +79,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Delete old slugs.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.2.0
 		 *
 		 * @param array|false $post_ids Post IDs to delete old slugs for. Default false (all posts).
@@ -93,8 +93,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Delete selected old slugs, i.e., single rows. A post can have more than one old slug.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param array $meta_ids Post meta IDs.
 		 *
@@ -107,8 +107,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Delete old slugs from the database, and reset the WordPress cache for them.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string|false $column `post_id`, `meta_id`, or false for all old slugs.
 		 * @param array|false  $ids    IDs for the column.
@@ -164,8 +164,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Count old slugs.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @return int
 		 */
@@ -177,8 +177,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Get one page of old slugs.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param int $per_page Rows per page.
 		 * @param int $offset   Rows to skip.
@@ -200,8 +200,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Get the slug from the text the user entered: a slug, or the full address of a page.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $text Slug or URL, unslashed.
 		 *
@@ -221,8 +221,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Find everything that uses a slug.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $slug Slug.
 		 *
@@ -270,8 +270,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Download all old slugs as a CSV file.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 */
 		public function download_old_slugs() {
 			if ( ! isset( $_GET['alg_slugs_manager_download_old_slugs'] ) ) {
@@ -314,8 +314,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Write all old slugs to a file in the CSV format.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param resource $file File.
 		 */
@@ -373,8 +373,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Escape CSV cell, so that spreadsheet apps do not run it as a formula.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $value Cell value.
 		 *
@@ -388,7 +388,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Manage old slugs.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.0.0
 		 *
 		 * @todo (dev) `$_POST` to `$_REQUEST`?
@@ -434,7 +434,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 					);
 					add_action( 'admin_notices', array( $this, 'admin_notice_old_slugs_deleted' ) );
 				} elseif ( ! empty( $_POST['alg_slugs_manager_post_ids'] ) && is_array( $_POST['alg_slugs_manager_post_ids'] ) ) {
-					// Page that was opened before the plugin was updated to v2.9.1.
+					// Page that was opened before the plugin was updated to v2.10.0.
 					$this->old_slugs_deleted_num = $this->delete_old_slugs(
 						array_map( 'intval', wp_unslash( $_POST['alg_slugs_manager_post_ids'] ) )
 					);
@@ -490,7 +490,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Core' ) ) :
 		/**
 		 * Admin notice old slugs deleted.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 */
 		public function admin_notice_old_slugs_deleted() {

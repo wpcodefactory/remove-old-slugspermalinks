@@ -2,16 +2,16 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Slugs Manager: Delete Old Permalinks from WordPress Database 2.9.0\n"
+"Project-Id-Version: Slugs Manager: Delete Old Permalinks from WordPress Database 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/remove-old-slugspermalinks\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T14:54:54+00:00\n"
+"POT-Creation-Date: 2026-12-24T11:40:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: remove-old-slugspermalinks\n"
 
 #. Plugin Name of the plugin
@@ -39,24 +39,64 @@ msgstr ""
 msgid "https://wpfactory.com"
 msgstr ""
 
-#: includes/class-alg-slugs-manager-core.php:177
+#: includes/class-alg-slugs-manager-core.php:324
+#: includes/settings/class-alg-slugs-manager-settings.php:355
+msgid "Old Slug"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:325
+msgid "Old URL"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:326
+msgid "Current URL"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:327
+#: includes/settings/class-alg-slugs-manager-settings.php:359
+msgid "Current Slug"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:328
+#: includes/settings/class-alg-slugs-manager-settings.php:356
+msgid "Post ID"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:329
+#: includes/settings/class-alg-slugs-manager-settings.php:357
+msgid "Post Title"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:330
+#: includes/settings/class-alg-slugs-manager-settings.php:358
+msgid "Post Type"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:331
+msgid "Post Status"
+msgstr ""
+
+#: includes/class-alg-slugs-manager-core.php:457
 msgid "Invalid user."
 msgstr ""
 
-#: includes/class-alg-slugs-manager-core.php:191
+#: includes/class-alg-slugs-manager-core.php:471
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/class-alg-slugs-manager-core.php:205
+#: includes/class-alg-slugs-manager-core.php:485
 msgid "Rewrite rules flushed."
 msgstr ""
 
 #. Translators: %s: Number of slugs.
-#: includes/class-alg-slugs-manager-core.php:223
-msgid "Removing old slugs from database finished! %s old slug(s) deleted."
-msgstr ""
+#: includes/class-alg-slugs-manager-core.php:504
+#, php-format
+msgid "Removing old slugs from database finished! %s old slug deleted."
+msgid_plural "Removing old slugs from database finished! %s old slugs deleted."
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/class-alg-slugs-manager-core.php:241
+#: includes/class-alg-slugs-manager-core.php:528
 msgid "No slugs selected."
 msgstr ""
 
@@ -68,193 +108,295 @@ msgstr ""
 msgid "Go Pro"
 msgstr ""
 
-#: includes/pro/class-alg-slugs-manager-crons.php:124
+#: includes/pro/class-alg-slugs-manager-crons.php:121
 msgid "Once Weekly"
 msgstr ""
 
-#: includes/pro/class-alg-slugs-manager-crons.php:128
+#: includes/pro/class-alg-slugs-manager-crons.php:125
 msgid "Once a Minute"
 msgstr ""
 
-#. Translators: %s: Number of slugs.
-#: includes/pro/class-alg-slugs-manager-pro.php:198
-msgid "%s slugs regenerated."
+#: includes/pro/class-alg-slugs-manager-pro.php:344
+msgid "Please select at least one post type."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:152
-#: includes/settings/class-alg-slugs-manager-settings.php:153
-#: includes/settings/class-alg-slugs-manager-settings.php:195
+#. Translators: %s: Number of slugs.
+#: includes/pro/class-alg-slugs-manager-pro.php:362
+#, php-format
+msgid "%s slug regenerated."
+msgid_plural "%s slugs regenerated."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-slugs-manager-pro.php:366
+msgid "There are more posts than the server can process at once. Click \"Regenerate\" again to continue."
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:106
+#: includes/settings/class-alg-slugs-manager-settings.php:107
+#: includes/settings/class-alg-slugs-manager-settings.php:142
 msgid "Slugs Manager"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:273
+#. Translators: %s: Version number.
+#: includes/settings/class-alg-slugs-manager-settings.php:146
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:153
+msgid "Documentation"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:156
+msgid "Support"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:269
+msgid "Clean up old slugs on a schedule, from every minute to once a week"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:270
+msgid "Clean up the old slugs of a post each time it is saved"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:271
+msgid "Regenerate slugs from titles, for the post types you choose"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:275
+msgid "Do more with Pro"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:278
+msgid "Get the Pro version"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:305
+msgid "Pro"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:306
+msgid "Unlock with Pro"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:332
 msgid "Old Slugs"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:276
+#: includes/settings/class-alg-slugs-manager-settings.php:333
 msgid "This tool removes old slugs (permalinks) from database."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:289
-msgid "Old Slug"
+#: includes/settings/class-alg-slugs-manager-settings.php:378
+#: includes/settings/class-alg-slugs-manager-settings.php:809
+msgid "This post no longer exists"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:290
-msgid "Post ID"
-msgstr ""
-
-#: includes/settings/class-alg-slugs-manager-settings.php:291
-msgid "Post Title"
-msgstr ""
-
-#: includes/settings/class-alg-slugs-manager-settings.php:292
-msgid "Post Type"
-msgstr ""
-
-#: includes/settings/class-alg-slugs-manager-settings.php:293
-msgid "Current Slug"
-msgstr ""
-
-#: includes/settings/class-alg-slugs-manager-settings.php:320
-#: includes/settings/class-alg-slugs-manager-settings.php:328
-#: includes/settings/class-alg-slugs-manager-settings.php:574
+#: includes/settings/class-alg-slugs-manager-settings.php:391
+#: includes/settings/class-alg-slugs-manager-settings.php:399
+#: includes/settings/class-alg-slugs-manager-settings.php:671
 msgid "Are you sure?"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:321
+#: includes/settings/class-alg-slugs-manager-settings.php:392
 msgid "Remove selected old slugs"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:329
+#: includes/settings/class-alg-slugs-manager-settings.php:400
 msgid "Remove all old slugs"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:333
-#: includes/settings/class-alg-slugs-manager-settings.php:365
+#: includes/settings/class-alg-slugs-manager-settings.php:404
+#: includes/settings/class-alg-slugs-manager-settings.php:457
 msgid "Refresh list"
 msgstr ""
 
-#. Translators: %s: Number of slugs.
-#: includes/settings/class-alg-slugs-manager-settings.php:341
-msgid "%s old slug(s) found."
+#: includes/settings/class-alg-slugs-manager-settings.php:408
+msgid "Download CSV"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:361
+#. Translators: %s: Number of slugs.
+#: includes/settings/class-alg-slugs-manager-settings.php:430
+#, php-format
+msgid "%s old slug found."
+msgid_plural "%s old slugs found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:453
 msgid "No old slugs found in database."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:384
+#: includes/settings/class-alg-slugs-manager-settings.php:480
 msgid "Automatic Clean Ups"
 msgstr ""
 
 #. Translators: %s: Plugin link.
-#: includes/settings/class-alg-slugs-manager-settings.php:390
+#: includes/settings/class-alg-slugs-manager-settings.php:485
+#, php-format
 msgid "You will need %s plugin to enable automatic old slugs clean ups."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:392
-#: includes/settings/class-alg-slugs-manager-settings.php:545
+#: includes/settings/class-alg-slugs-manager-settings.php:487
+#: includes/settings/class-alg-slugs-manager-settings.php:641
 msgid "Slugs Manager Pro"
 msgstr ""
 
 #. Translators: %1$s: Constant name, %2$s: Constant value, %3$s: File name.
-#: includes/settings/class-alg-slugs-manager-settings.php:405
+#: includes/settings/class-alg-slugs-manager-settings.php:499
+#, php-format
 msgid "%1$s is set to %2$s in your %3$s file - \"Scheduled Clean Ups\" won't work."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:417
+#: includes/settings/class-alg-slugs-manager-settings.php:511
 msgid "Disabled"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:418
+#: includes/settings/class-alg-slugs-manager-settings.php:512
 msgid "Every minute"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:419
+#: includes/settings/class-alg-slugs-manager-settings.php:513
 msgid "Hourly"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:420
+#: includes/settings/class-alg-slugs-manager-settings.php:514
 msgid "Twice daily"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:421
+#: includes/settings/class-alg-slugs-manager-settings.php:515
 msgid "Daily"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:422
+#: includes/settings/class-alg-slugs-manager-settings.php:516
 msgid "Weekly"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:441
-#: includes/settings/class-alg-slugs-manager-settings.php:479
+#: includes/settings/class-alg-slugs-manager-settings.php:535
+#: includes/settings/class-alg-slugs-manager-settings.php:582
 msgid "Save"
 msgstr ""
 
 #. Translators: %1$s: Date and time, %2$s: Date and time.
-#: includes/settings/class-alg-slugs-manager-settings.php:451
+#: includes/settings/class-alg-slugs-manager-settings.php:545
+#, php-format
 msgid "Next old slugs clean up is scheduled on %1$s. Current time is %2$s."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:472
-msgid "No"
+#: includes/settings/class-alg-slugs-manager-settings.php:559
+msgid "Scheduled clean ups are not running. Click \"Save\" to start them."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:473
-msgid "Yes"
-msgstr ""
-
-#: includes/settings/class-alg-slugs-manager-settings.php:488
+#: includes/settings/class-alg-slugs-manager-settings.php:591
 msgid "Scheduled Clean Ups"
 msgstr ""
 
 #. Translators: %s: Interval list.
-#: includes/settings/class-alg-slugs-manager-settings.php:492
+#: includes/settings/class-alg-slugs-manager-settings.php:595
+#, php-format
 msgid "Set old slugs to be cleared periodically (%s)."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:499
+#: includes/settings/class-alg-slugs-manager-settings.php:602
 msgid "Clean Up on Save Post"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:500
+#: includes/settings/class-alg-slugs-manager-settings.php:603
 msgid "Set old slugs to be cleared automatically, when post is saved."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:536
-#: includes/settings/class-alg-slugs-manager-settings.php:584
+#: includes/settings/class-alg-slugs-manager-settings.php:634
+#: includes/settings/class-alg-slugs-manager-settings.php:682
 msgid "Regenerate Slugs"
 msgstr ""
 
 #. Translators: %s: Plugin link.
-#: includes/settings/class-alg-slugs-manager-settings.php:543
+#: includes/settings/class-alg-slugs-manager-settings.php:639
+#, php-format
 msgid "You will need %s plugin to enable slugs regeneration."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:573
+#: includes/settings/class-alg-slugs-manager-settings.php:670
 msgid "There is no undo for this action."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:575
+#: includes/settings/class-alg-slugs-manager-settings.php:673
 msgid "Regenerate"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:585
+#: includes/settings/class-alg-slugs-manager-settings.php:683
 msgid "Regenerate slug from <strong>title</strong> for all posts."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:617
+#: includes/settings/class-alg-slugs-manager-settings.php:719
 msgid "Extra Tools"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:623
+#: includes/settings/class-alg-slugs-manager-settings.php:726
 msgid "Flush Rewrite Rules"
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:624
+#: includes/settings/class-alg-slugs-manager-settings.php:727
 msgid "Remove rewrite rules and then recreate rewrite rules."
 msgstr ""
 
-#: includes/settings/class-alg-slugs-manager-settings.php:626
+#: includes/settings/class-alg-slugs-manager-settings.php:729
 msgid "Flush"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:734
+msgid "Find Slug"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:735
+msgid "Find what uses a slug: posts, pages, products, media files, categories, tags, items in the trash and old slugs. Enter the slug or the full URL."
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:739
+msgid "Find"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:773
+msgid "Please enter a slug."
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:803
+msgid "Old slug of this post"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:811
+msgid "Old slug"
+msgstr ""
+
+#. Translators: %s: Slug.
+#: includes/settings/class-alg-slugs-manager-settings.php:822
+#, php-format
+msgid "No post, page, media file, category, tag or old slug uses %s."
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:831
+msgid "ID"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:832
+msgid "Title"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:833
+msgid "Type"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:834
+msgid "Status"
+msgstr ""
+
+#. Translators: %s: Slug.
+#: includes/settings/class-alg-slugs-manager-settings.php:841
+#, php-format
+msgid "%s is used by:"
+msgstr ""
+
+#: includes/settings/class-alg-slugs-manager-settings.php:876
+msgid "(no title)"
 msgstr ""

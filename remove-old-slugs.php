@@ -3,7 +3,7 @@
  * Plugin Name: Slugs Manager: Delete Old Permalinks from WordPress Database
  * Plugin URI: https://wpfactory.com/item/slugs-manager-wordpress-plugin/
  * Description: Plugin helps you manage slugs (permalinks) in WordPress, for example, remove old slugs from database.
- * Version: 2.9.0
+ * Version: 2.10.0
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  * Requires at least: 3.9
@@ -46,7 +46,7 @@ if ( 'remove-old-slugs.php' === basename( __FILE__ ) ) {
 /**
  * Plugin version.
  */
-defined( 'ALG_SLUGS_MANAGER_VERSION' ) || define( 'ALG_SLUGS_MANAGER_VERSION', '2.9.0' );
+defined( 'ALG_SLUGS_MANAGER_VERSION' ) || define( 'ALG_SLUGS_MANAGER_VERSION', '2.10.0' );
 
 /**
  * Plugin file.
@@ -77,8 +77,8 @@ if ( 'remove-old-slugs-pro.php' === basename( __FILE__ ) ) {
 		 *
 		 * `plugins_loaded` has already run when a plugin is being activated, so the plugin itself is not loaded here.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 */
 		function alg_slugs_manager_pro_activated() {
 			update_option( 'alg_slugs_manager_pro_activated', 'yes' );

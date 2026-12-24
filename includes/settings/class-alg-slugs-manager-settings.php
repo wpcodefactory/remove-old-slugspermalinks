@@ -2,7 +2,7 @@
 /**
  * Slugs Manager - Settings Class
  *
- * @version 2.9.1
+ * @version 2.10.0
  * @since   2.4.0
  *
  * @author WPFactory
@@ -17,7 +17,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 	/**
 	 * Alg_Slugs_Manager_Settings class.
 	 *
-	 * @version 2.9.1
+	 * @version 2.10.0
 	 * @since   2.4.0
 	 */
 	class Alg_Slugs_Manager_Settings {
@@ -27,8 +27,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		 *
 		 * More rows than this do not fit in the memory and form limits (`max_input_vars`) of many servers.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @var int
 		 */
@@ -37,8 +37,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Hook suffix of the plugin page.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @var string
 		 */
@@ -47,7 +47,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Constructor.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 *
 		 * @todo (dev) Code refactoring?
@@ -60,7 +60,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Add select all script, and the style of the page.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.5.0
 		 *
 		 * @param string $hook_suffix Current admin page.
@@ -91,7 +91,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Add plugin options page.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   1.0.0
 		 */
 		public function add_plugin_options_page() {
@@ -114,7 +114,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get plugin icon.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.9.0
 		 */
 		public function get_plugin_icon() {
@@ -132,8 +132,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get the bar at the top of the plugin's page: logo, name, version and links.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 */
 		private function get_header_html() {
 			return '<div class="alg-sm-header">' .
@@ -162,7 +162,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Create admin page.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   1.0.0
 		 *
 		 * @todo (dev) Split it into a separate sections.
@@ -202,7 +202,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get allowed HTML tags for the plugin's admin pages.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.9.0
 		 */
 		public function get_allowed_html() {
@@ -247,8 +247,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get Pro URL.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @return string
 		 */
@@ -259,8 +259,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get "Do more with Pro" box HTML.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @return string
 		 */
@@ -284,8 +284,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get card start HTML. The card is closed with `</div>`.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $icon     Dashicon name.
 		 * @param string $title    Title.
@@ -321,7 +321,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display old slugs table.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 */
 		public function display_old_slugs_table() {
@@ -468,7 +468,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display automatic clean ups options.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 */
 		public function display_automatic_clean_ups_options() {
@@ -620,7 +620,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display regenerate slugs options.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.4.0
 		 *
 		 * @todo (desc) `$post_types`: Better description, styling?
@@ -699,7 +699,7 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display extra tools options.
 		 *
-		 * @version 2.9.1
+		 * @version 2.10.0
 		 * @since   2.5.1
 		 *
 		 * @todo (desc) Flush rewrite rules: Better desc, e.g., "what is a rewrite rule?", "why do we need to flush them?", etc.
@@ -761,8 +761,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Display the results of the "Find Slug" tool.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $slug Slug.
 		 *
@@ -853,8 +853,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get a post row for the "Find Slug" results.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param WP_Post $post   Post.
 		 * @param string  $status Text for the "Status" column.
@@ -886,8 +886,8 @@ if ( ! class_exists( 'Alg_Slugs_Manager_Settings' ) ) :
 		/**
 		 * Get link HTML, or the text only when there is no link.
 		 *
-		 * @version 2.9.1
-		 * @since   2.9.1
+		 * @version 2.10.0
+		 * @since   2.10.0
 		 *
 		 * @param string $url  URL.
 		 * @param string $text Text.

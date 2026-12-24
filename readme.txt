@@ -2,9 +2,9 @@
 Contributors: wpcodefactory, anbinder, karzin, omardabbas
 Tags: slugs manager, old slugs, regenerate slugs
 Requires at least: 3.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 2.10.0
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,7 +18,7 @@ Scan & remove old or outdated slugs (permalinks) in Wordpress, keep your databas
 
 Are you struggling with old, unnecessary slugs living in your WordPress site database? Over time, as your site grows and changes, old slugs can build up and slow things down.
 
-You also might have tried to create a post but WordPress decided to add "-2" to the slug, because the exact same slug is available in the database from an old, deleted post.
+When you change a slug, WordPress keeps the old one and redirects it to the post. These old slugs stay in the database until you remove them.
 
 With Slugs Manager: Delete Old Permalinks, you can easily clean up your database and keep your site running smoothly.
 
@@ -141,6 +141,21 @@ No, you can disable the plugin.
 1. WPFactory > Slugs Manager > Old Slugs.
 
 == Changelog ==
+
+= 2.10.0 - 24/12/2026 =
+* Dev - Extra Tools - "Find Slug" tool added (shows what uses a slug: posts, pages, products, media files, categories, tags, items in the trash and old slugs).
+* Dev - Old Slugs - "Download CSV" button added (old slugs with their old and current URLs).
+* Fix - "Remove selected old slugs" removed all old slugs of the selected post. Now only the selected ones.
+* Fix - Confirmation was skipped in languages where its text has an apostrophe.
+* Fix - Deleted old slugs could still redirect on sites with a persistent object cache.
+* Fix - PHP warning when the post of an old slug no longer exists.
+* Fix - Error when the selection was not valid.
+* Dev - Cleaner settings page: a header with the version and links, a card for each section, and a switch instead of the Yes/No list.
+* Dev - Old slugs list is much faster, and has pages when there are more than 500 old slugs.
+* Dev - Plugin icon is loaded from the plugin, not from WordPress.org.
+* Dev - Script is loaded on the plugin's page only.
+* Dev - WPFactory Cross-Selling - Library updated (to v1.2.4).
+* Tested up to: 7.2.
 
 = 2.9.0 - 16/10/2026 =
 * Dev - Post IDs sanitized before deleting old slugs.
